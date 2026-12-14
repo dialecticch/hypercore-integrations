@@ -1,0 +1,11 @@
+- name: add_api_wallet
+  is_debt: false
+  instruction_type: HARVEST
+  affected_tokens: []
+  instruction:
+    label: ${position.label}
+    path: ../../../blueprints-x/hyperliquid/agent.yaml:add_api_wallet
+    inputs:
+      api_wallet:
+        type: address
+        value: ${config.hyperliquid_signer_address}

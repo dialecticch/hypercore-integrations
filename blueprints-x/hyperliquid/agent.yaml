@@ -1,0 +1,42 @@
+# Register Orbit's separate Hyperliquid key as an API wallet (agent) of the Safe's HyperCore
+# account (CoreWriter action 9, addApiWallet). An API wallet can trade the account and move funds
+# into a vault, but it cannot withdraw.
+#
+# Nothing is chosen at run time: the wallet comes from the instruction and the name is fixed here,
+# so there are NO input slots. A name Hyperliquid already lists is replaced by this wallet.
+# Encoded by the audited CalldataEncoder (see withdraw.yaml); same call as MakinaHQ/config
+# blueprints-x/hyperliquid/api-wallet.yaml `set_api_wallet`, with the name committed in the leaf.
+#
+# CoreWriter never reports a failure: HyperCore drops the action when the Safe has no HyperCore
+# account yet. Check `coreUserExists` before, and the `extraAgents` info call after.
+protocol: hyperliquid
+constants:
+  core_writer:
+    type: address
+    value: '0x3333333333333333333333333333333333333333'
+  calldata_encoder:
+    type: address
+    value: '0x6843d773eE6D6F173428EEa127b5a16E09cB041b'
+inputs:
+  api_wallet:
+    type: address
+actions:
+  add_api_wallet:
+    calls:
+    - description: Encode the API wallet registration (CoreWriter action 9)
+      target: ${constants.calldata_encoder}
+      selector: hlAddApiWallet_6025dbe3cc(address,string) # 0x01000009
+      parameters:
+      - type: address
+        value: ${inputs.api_wallet}
+      - type: string
+        value: safe-operator
+      return:
+        name: encoded_action
+        type: bytes
+    - description: Register the API wallet via CoreWriter
+      target: ${constants.core_writer}
+      selector: sendRawAction(bytes)
+      parameters:
+      - type: bytes
+        value: ${returns.encoded_action}
